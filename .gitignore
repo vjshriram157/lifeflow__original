@@ -6,6 +6,8 @@ backend/*.json
 # --- Environment: Local Binaries & Tools ---
 apache-maven-*/
 jdk-*/
+backend/openjdk/
+backend/apache-maven-*/
 .mvn/
 mvnw
 mvnw.cmd
