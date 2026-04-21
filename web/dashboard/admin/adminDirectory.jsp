@@ -23,15 +23,29 @@
 <body>
 <div class="d-flex">
     <!-- SIDEBAR -->
-    <% request.setAttribute("activePage", "directory"); %>
-    <jsp:include page="../../WEB-INF/fragments/sidebar-admin.jspf" />
+    <div class="sidebar p-4">
+        <a href="<%=request.getContextPath()%>/index.jsp" class="brand mb-5 text-decoration-none">
+            <i class="fa-solid fa-droplet text-danger"></i> Life<span class="text-white">Flow</span>
+            <span class="badge bg-danger ms-2 fs-6 rounded-pill" style="font-family:'Inter'; letter-spacing:0">Admin</span>
+        </a>
+        <ul class="nav flex-column gap-2 mt-4">
+            <li><a href="<%=request.getContextPath()%>/dashboard/admin/home.jsp" class="nav-link"><i class="fa-solid fa-border-all"></i> Dashboard</a></li>
+            <li><a href="<%=request.getContextPath()%>/adminPendingApprovals.jsp" class="nav-link"><i class="fa-solid fa-user-check"></i> Approvals</a></li>
+            <li><a href="<%=request.getContextPath()%>/dashboard/admin/emergencyBroadcast.jsp" class="nav-link"><i class="fa-solid fa-tower-broadcast"></i> Emergencies</a></li>
+            <li><a href="<%=request.getContextPath()%>/dashboard/admin/analytics.jsp" class="nav-link"><i class="fa-solid fa-chart-line"></i> Analytics</a></li>
+            <li><a href="<%=request.getContextPath()%>/dashboard/admin/adminDirectory.jsp" class="nav-link active"><i class="fa-solid fa-address-book"></i> User Directory</a></li>
+        </ul>
+        <div class="mt-auto pt-5 pb-3">
+            <a href="<%=request.getContextPath()%>/LogoutServlet" class="btn btn-outline-light btn-sm w-100 rounded-pill"><i class="fa-solid fa-right-from-bracket me-2"></i>Sign Out</a>
+        </div>
+    </div>
 
     <!-- MAIN CONTENT -->
     <div class="container-fluid p-4 p-md-5 w-100">
         <div class="d-flex justify-content-between align-items-center mb-5 fade-in-up">
             <div>
                 <h2 class="fw-bold mb-1">User Directory Console</h2>
-                <p class="text-muted">Edit or securely remove active verified profiles across your platform.</p>
+                <p class="text-white-50">Edit or securely remove active verified profiles across your platform.</p>
             </div>
         </div>
 
@@ -56,7 +70,7 @@
                 <h4 class="fw-bold mb-4"><i class="fa-solid fa-users text-danger me-2"></i> Active Donors</h4>
                 <div class="table-responsive">
                     <table class="table table-modern align-middle mb-0">
-                        <thead class="bg-light">
+                        <thead class="text-white-50 text-uppercase" style="font-size: 0.75rem; letter-spacing: 1px;">
                         <tr>
                             <th>Name</th>
                             <th>Blood Group</th>
@@ -83,11 +97,11 @@
                         %>
                                 <tr>
                                     <td>
-                                        <div class="fw-bold text-dark"><%= name %></div>
-                                        <div class="text-muted" style="font-size:0.8rem;"><%= email %></div>
+                                        <div class="fw-bold text-white"><%= name %></div>
+                                        <div class="text-white-50" style="font-size:0.8rem;"><%= email %></div>
                                     </td>
                                     <td><span class="badge badge-soft-danger fs-6"><%= bg %></span></td>
-                                    <td class="text-muted">
+                                    <td class="text-white-50">
                                         <div><i class="fa-solid fa-phone me-1"></i> <%= phone %></div>
                                         <div style="font-size:0.8rem;"><i class="fa-solid fa-location-dot me-1"></i> <%= city %></div>
                                     </td>
@@ -104,7 +118,7 @@
                                 </tr>
                         <%
                                 }
-                                if (!hasRows) { out.print("<tr><td colspan='4' class='text-center text-muted py-5'><i class='fa-solid fa-folder-open mb-2 fs-2 text-light'></i><br>No active donors.</td></tr>"); }
+                                if (!hasRows) { out.print("<tr><td colspan='4' class='text-center text-white-50 py-5'><i class='fa-solid fa-folder-open mb-2 fs-2 text-light'></i><br>No active donors.</td></tr>"); }
                             } catch (Exception e) { out.print("<tr><td colspan='4' class='text-danger'>Error: " + e.getMessage() + "</td></tr>"); }
                         %>
                         </tbody>
@@ -113,8 +127,88 @@
             </div>
         </div>
 
+        <!-- RARE DONOR REGISTRY -->
+        <div class="card card-modern fade-in-up delay-150 mb-5 border-danger border-2">
+            <div class="card-body p-4 p-md-5">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4 class="fw-bold mb-0 text-danger"><i class="fa-solid fa-gem me-2"></i> Rare Donor Registry</h4>
+                    <button class="btn btn-danger rounded-pill px-4 shadow-sm" data-bs-toggle="modal" data-bs-target="#bulkNotifyModal">
+                        <i class="fa-solid fa-bullhorn me-2"></i> Bulk Mobilize
+                    </button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-modern align-middle mb-0">
+                        <thead class="bg-danger bg-opacity-10 text-danger">
+                        <tr>
+                            <th>Hero Name</th>
+                            <th>Rare Blood Group</th>
+                            <th>Contact / Area</th>
+                            <th class="text-end">Status</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <%
+                            try {
+                                boolean hasRare = false;
+                                Firestore dbRare = FirebaseConfig.getFirestore();
+                                List<QueryDocumentSnapshot> allDonors = dbRare.collection("users")
+                                    .whereEqualTo("status", "APPROVED")
+                                    .whereEqualTo("role", "DONOR").get().get().getDocuments();
+                                    
+                                for (QueryDocumentSnapshot doc : allDonors) {
+                                    String bg = doc.getString("blood_group");
+                                    if (bg != null && bg.endsWith("-")) {
+                                        hasRare = true;
+                                        String rId = doc.getId();
+                                        String rName = doc.getString("full_name") != null ? doc.getString("full_name") : "";
+                                        String rCity = doc.getString("city") != null ? doc.getString("city") : "";
+                                        String rPhone = doc.getString("phone") != null ? doc.getString("phone") : "";
+                                        String rEmail = doc.getString("email") != null ? doc.getString("email") : "";
+                        %>
+                                <tr>
+                                    <td>
+                                        <div class="fw-bold text-white"><i class="fa-solid fa-crown text-warning me-2"></i><%= rName %></div>
+                                        <div class="text-white-50" style="font-size:0.8rem;"><%= rEmail %></div>
+                                    </td>
+                                    <td><span class="badge bg-danger rounded-pill px-3 fs-6"><%= bg %></span></td>
+                                    <td class="text-white-50">
+                                        <div><i class="fa-solid fa-phone me-1"></i> <%= rPhone %></div>
+                                        <div style="font-size:0.8rem;"><i class="fa-solid fa-location-dot me-1"></i> <%= rCity %></div>
+                                    </td>
+                                    <td class="text-end">
+                                        <span class="badge bg-success bg-opacity-10 text-success rounded-pill">Verified Active</span>
+                                    </td>
+                                </tr>
+                        <%
+                                    }
+                                }
+                                if (!hasRare) { out.print("<tr><td colspan='4' class='text-center text-white-50 py-5'>No rare donors found in the network.</td></tr>"); }
+                            } catch (Exception e) {}
+                        %>
                         </tbody>
                     </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bulk Notify Modal -->
+        <div class="modal fade" id="bulkNotifyModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow-lg" style="border-radius: var(--radius-lg);">
+                    <div class="modal-header border-0 p-4 pb-0">
+                        <h5 class="modal-title fw-bold text-danger"><i class="fa-solid fa-bullhorn me-2"></i> Bulk Mobilize Rare Donors</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <p class="text-white-50 small mb-4">Instantly alert all verified donors with negative blood types (O-, A-, B-, AB-) across the entire platform.</p>
+                        <form id="bulkNotifyForm" action="<%= request.getContextPath() %>/api/notify-rare" method="post">
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Emergency Message</label>
+                                <textarea name="message" class="form-control" rows="4" placeholder="A critical shortage of rare blood types has been reported. Please prepare for direct contact or visit your nearest facility." required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-danger w-100 rounded-pill py-2 mt-2 fw-bold shadow">Dispatch Notification</button>
+                        </form>
+                    </div>
                 </div>
             </div>
         </div>
@@ -125,7 +219,7 @@
                 <h4 class="fw-bold mb-4"><i class="fa-solid fa-hospital text-danger me-2"></i> Active Blood Banks</h4>
                 <div class="table-responsive">
                     <table class="table table-modern align-middle mb-0">
-                        <thead class="bg-light">
+                        <thead class="text-white-50 text-uppercase" style="font-size: 0.75rem; letter-spacing: 1px;">
                         <tr>
                             <th>Facility Name</th>
                             <th>Contact Info</th>
@@ -151,14 +245,14 @@
                         %>
                                 <tr>
                                     <td>
-                                        <div class="fw-bold text-dark"><%= name %></div>
-                                        <div class="text-muted" style="font-size:0.8rem;"><%= id.length() > 8 ? id.substring(0,8) : id %>...</div>
+                                        <div class="fw-bold text-white"><%= name %></div>
+                                        <div class="text-white-50" style="font-size:0.8rem;"><%= id.length() > 8 ? id.substring(0,8) : id %>...</div>
                                     </td>
-                                    <td class="text-muted">
+                                    <td class="text-white-50">
                                         <div><i class="fa-solid fa-envelope me-1"></i> <%= email %></div>
                                         <div style="font-size:0.8rem;"><i class="fa-solid fa-phone me-1"></i> <%= phone %></div>
                                     </td>
-                                    <td class="text-muted"><i class="fa-solid fa-location-dot me-1"></i> <%= city %></td>
+                                    <td class="text-white-50"><i class="fa-solid fa-location-dot me-1"></i> <%= city %></td>
                                     <td class="text-end">
                                         <button class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-bold me-2" data-bs-toggle="modal" data-bs-target="#editModal<%= id %>"><i class="fa-solid fa-pen me-1"></i> Edit</button>
                                         <form method="post" action="<%= request.getContextPath() %>/AdminUserManagementServlet" class="d-inline" onsubmit="return confirm('WARNING: Removing a blood bank will also erase them from the spatial locator map! Proceed?');">
@@ -172,7 +266,7 @@
                                 </tr>
                         <%
                                 }
-                                if (!hasRows2) { out.print("<tr><td colspan='4' class='text-center text-muted py-5'><i class='fa-solid fa-folder-open mb-2 fs-2 text-light'></i><br>No active blood banks.</td></tr>"); }
+                                if (!hasRows2) { out.print("<tr><td colspan='4' class='text-center text-white-50 py-5'><i class='fa-solid fa-folder-open mb-2 fs-2 text-light'></i><br>No active blood banks.</td></tr>"); }
                             } catch (Exception e) { out.print("<tr><td colspan='4' class='text-danger'>Error: " + e.getMessage() + "</td></tr>"); }
                         %>
                         </tbody>
@@ -214,11 +308,11 @@
                         <input type="hidden" name="email" value="<%= email %>">
                         
                         <div class="mb-3">
-                            <label class="form-label text-muted small text-uppercase fw-bold">Full Name</label>
+                            <label class="form-label text-white-50 small text-uppercase fw-bold">Full Name</label>
                             <input type="text" class="form-control form-control-modern" name="fullName" value="<%= name %>" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label text-muted small text-uppercase fw-bold">Blood Group</label>
+                            <label class="form-label text-white-50 small text-uppercase fw-bold">Blood Group</label>
                             <select class="form-select form-control-modern" name="bloodGroup">
                                 <option value="A+" <%= "A+".equals(bg)?"selected":"" %>>A+</option>
                                 <option value="A-" <%= "A-".equals(bg)?"selected":"" %>>A-</option>
@@ -231,11 +325,11 @@
                             </select>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label text-muted small text-uppercase fw-bold">Phone Number</label>
+                            <label class="form-label text-white-50 small text-uppercase fw-bold">Phone Number</label>
                             <input type="text" class="form-control form-control-modern" name="phone" value="<%= phone %>" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label text-muted small text-uppercase fw-bold">City / Area</label>
+                            <label class="form-label text-white-50 small text-uppercase fw-bold">City / Area</label>
                             <input type="text" class="form-control form-control-modern" name="city" value="<%= city %>" required>
                         </div>
                     </div>
@@ -281,15 +375,15 @@
                         <input type="hidden" name="email" value="<%= email %>">
                         
                         <div class="mb-3">
-                            <label class="form-label text-muted small text-uppercase fw-bold">Facility Name</label>
+                            <label class="form-label text-white-50 small text-uppercase fw-bold">Facility Name</label>
                             <input type="text" class="form-control form-control-modern" name="fullName" value="<%= name %>" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label text-muted small text-uppercase fw-bold">Phone Number</label>
+                            <label class="form-label text-white-50 small text-uppercase fw-bold">Phone Number</label>
                             <input type="text" class="form-control form-control-modern" name="phone" value="<%= phone %>" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label text-muted small text-uppercase fw-bold">City / Area</label>
+                            <label class="form-label text-white-50 small text-uppercase fw-bold">City / Area</label>
                             <input type="text" class="form-control form-control-modern" name="city" value="<%= city %>" required>
                         </div>
                         <p class="text-danger small mt-3"><i class="fa-solid fa-triangle-exclamation me-1"></i> Saving changes will auto-sync their map coordinates if they are connected to the spatial index.</p>

@@ -2,6 +2,7 @@ package com.bloodbank.servlets;
 
 import com.bloodbank.util.FirebaseConfig;
 import com.bloodbank.util.FcmClient;
+import com.bloodbank.util.EmailService;
 import com.google.cloud.firestore.DocumentReference;
 import com.google.cloud.firestore.DocumentSnapshot;
 import com.google.cloud.firestore.Firestore;
@@ -87,13 +88,20 @@ public class EmergencyNotificationServlet extends HttpServlet {
 
                 JSONArray notifiedDevices = new JSONArray();
                 List<String> fcmTokens = new ArrayList<>();
+                List<String> donorEmails = new ArrayList<>();
                 LocalDateTime threeMonthsAgo = LocalDateTime.now().minusMonths(3);
                 DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
                 for (QueryDocumentSnapshot userDoc : usersSnapshot.getDocuments()) {
                     String userId = userDoc.getId();
+                    String donorEmail = userDoc.getString("email");
 
-                    // Check device token
+                    // Always collect email if donor matches blood group
+                    if (donorEmail != null && !donorEmail.isEmpty()) {
+                        donorEmails.add(donorEmail);
+                    }
+
+                    // Check device token for push notification
                     DocumentSnapshot tokenDoc = db.collection("device_tokens").document(userId).get().get();
                     if (!tokenDoc.exists()) continue;
 
@@ -146,25 +154,39 @@ public class EmergencyNotificationServlet extends HttpServlet {
                     }
                 }
 
-                // 4) Push notification
+                // 4) Push notification (for mobile app users)
                 String title = "Emergency need for " + bloodGroup + " blood";
                 String bodyText = message != null && !message.isEmpty()
                         ? message
                         : "Nearby blood bank requires " + bloodGroup + " donors urgently.";
                         
-                FcmClient.sendEmergencyAlertToDevices(
-                        fcmTokens,
-                        title,
-                        bodyText,
-                        alertId,
-                        bankIdParam,
-                        bloodGroup
-                );
+                if (!fcmTokens.isEmpty()) {
+                    FcmClient.sendEmergencyAlertToDevices(
+                            fcmTokens,
+                            title,
+                            bodyText,
+                            alertId,
+                            bankIdParam,
+                            bloodGroup
+                    );
+                }
+
+                // 5) Email notification (primary delivery channel)
+                String bankName = bankDoc.getString("bank_name");
+                if (!donorEmails.isEmpty()) {
+                    EmailService.sendEmergencyBroadcastEmail(
+                            donorEmails,
+                            bloodGroup,
+                            bankName != null ? bankName : "Nearby Blood Bank",
+                            bodyText
+                    );
+                }
 
                 result.put("alertId", alertId);
-                result.put("notifiedCount", notifiedDevices.length());
-                result.put("devices", notifiedDevices);
-                result.put("status", "QUEUED");
+                result.put("notifiedCount", donorEmails.size());
+                result.put("pushCount", fcmTokens.size());
+                result.put("emailCount", donorEmails.size());
+                result.put("status", "DISPATCHED");
                 response.setStatus(HttpServletResponse.SC_OK);
                 out.print(result.toString());
 

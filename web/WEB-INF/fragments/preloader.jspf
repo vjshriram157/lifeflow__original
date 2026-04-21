@@ -1,0 +1,112 @@
+<%-- Splash Preloader Fragment --%>
+<div id="splash-preloader" class="splash-overlay">
+    <div class="splash-content" id="splash-logo-content">
+        <i class="fa-solid fa-heart-pulse text-danger splash-icon"></i>
+        <span class="splash-text">Life<span class="text-danger">Flow</span>&nbsp;</span>
+    </div>
+</div>
+
+<style>
+    .splash-overlay {
+        position: fixed;
+        inset: 0;
+        background: #020617;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 10000;
+        transition: opacity 0.8s ease-out;
+    }
+    .splash-content {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        transition: all 2.0s cubic-bezier(0.4, 0, 0.2, 1);
+        transform-origin: center center;
+    }
+    .splash-icon {
+        font-size: 5rem;
+    }
+    .splash-text {
+        font-family: 'Poppins', sans-serif;
+        font-weight: 800;
+        font-size: 4rem;
+        color: white;
+        letter-spacing: -1px;
+        overflow: hidden;
+        white-space: nowrap;
+        border-right: 4px solid var(--primary-crimson);
+        width: 0;
+        display: inline-block;
+        animation: splashTyping 1.5s steps(10, end) forwards, splashBlink 0.75s step-end infinite;
+        animation-delay: 0.5s;
+    }
+
+    @keyframes splashTyping {
+        from { width: 0 }
+        to { width: 280px } /* Increased to prevent clipping */
+    }
+    @keyframes splashBlink {
+        from, to { border-color: transparent }
+        50% { border-color: var(--primary-crimson) }
+    }
+    
+    .navbar-brand-target {
+        opacity: 0;
+        transition: opacity 0.4s ease-in;
+    }
+    .navbar-brand-target.show {
+        opacity: 1;
+    }
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    // Only run on index.jsp (Landing Page)
+    if (!window.location.pathname.endsWith("index.jsp") && window.location.pathname !== "/blood-bank/") {
+        const splash = document.getElementById('splash-preloader');
+        if(splash) splash.style.display = 'none';
+        const target = document.getElementById('nav-brand-main');
+        if(target) target.classList.add('show');
+        return;
+    }
+
+    const splash = document.getElementById('splash-preloader');
+    const content = document.getElementById('splash-logo-content');
+    const target = document.getElementById('nav-brand-main');
+    
+    if (!target) {
+        if(splash) splash.style.display = 'none';
+        return;
+    }
+
+    // Lock scroll
+    document.body.style.overflow = 'hidden';
+
+    // Start levitation after a delay (enough for typing)
+    setTimeout(() => {
+        const targetRect = target.getBoundingClientRect();
+        const contentRect = content.getBoundingClientRect();
+        
+        // Calculate the vector to the corner
+        const moveX = targetRect.left - contentRect.left + (targetRect.width / 2) - (contentRect.width / 2);
+        const moveY = targetRect.top - contentRect.top + (targetRect.height / 2) - (contentRect.height / 2);
+        
+        // Target scale
+        const scale = 0.35;
+        
+        content.style.transform = `translate(${moveX}px, ${moveY}px) scale(${scale})`;
+        
+        // Finish merge
+        setTimeout(() => {
+            splash.style.opacity = '0';
+            target.classList.add('show');
+            document.body.style.overflow = '';
+            
+            setTimeout(() => {
+                splash.style.display = 'none';
+            }, 800);
+        }, 2100); 
+    }, 2500); // 2.5s to let typing finish and breathe
+});
+</script>

@@ -96,7 +96,7 @@ public class AdminApprovalServlet extends HttpServlet {
         }
 
         // 🔁 Back to approvals page
-        response.sendRedirect(request.getContextPath() + "/dashboard/admin/adminPendingApprovals.jsp");
+        response.sendRedirect(request.getContextPath() + "/adminPendingApprovals.jsp");
     }
 
     // 🌍 Geocode city using OpenStreetMap (Nominatim)

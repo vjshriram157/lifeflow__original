@@ -41,7 +41,7 @@
         <div class="d-flex justify-content-between align-items-center mb-5 fade-in-up">
             <div>
                 <h2 class="fw-bold mb-1">Book a Donation Appointment</h2>
-                <p class="text-muted">Select a partnered blood bank and a convenient schedule block to donate.</p>
+                <p class="text-white-50">Select a partnered blood bank and a convenient schedule block to donate.</p>
             </div>
         </div>
 
@@ -74,9 +74,9 @@
                         <form action="<%= request.getContextPath() %>/BookAppointmentServlet" method="post">
                             <div class="mb-4">
                                 <label class="form-label fw-bold"><i class="fa-solid fa-hospital-user text-danger me-2"></i> Select Partnering Facility</label>
-                                <div class="input-group">
-                                    <span class="input-group-text bg-light border-0"><i class="fa-solid fa-map-pin text-muted"></i></span>
-                                    <select name="bankId" class="form-select form-control-modern bg-light border-0 py-3" required>
+                                <div class="input-group input-group-lg mb-4">
+                                    <span class="input-group-text bg-dark border border-secondary border-opacity-25 text-white"><i class="fa-solid fa-map-pin text-white-50"></i></span>
+                                    <select name="bankId" class="form-select form-control-modern bg-dark text-white border border-secondary border-opacity-25 py-3" required>
                                         <option value="">Select an Approved Blood Bank</option>
                                         <%
                                             String prefillBankId = (String) request.getAttribute("prefillBankId");
@@ -100,9 +100,9 @@
 
                             <div class="mb-5">
                                 <label class="form-label fw-bold"><i class="fa-regular fa-clock text-danger me-2"></i> Reservation Date &amp; Time</label>
-                                <div class="input-group">
-                                    <span class="input-group-text bg-light border-0"><i class="fa-solid fa-calendar text-muted"></i></span>
-                                    <input type="datetime-local" name="appointmentTime" class="form-control form-control-modern bg-light border-0 py-3" required>
+                                <div class="input-group input-group-lg mb-5">
+                                    <span class="input-group-text bg-dark border border-secondary border-opacity-25 text-white"><i class="fa-solid fa-calendar text-white-50"></i></span>
+                                    <input type="datetime-local" name="appointmentTime" class="form-control form-control-modern bg-dark text-white border border-secondary border-opacity-25 py-3" required>
                                 </div>
                             </div>
 
@@ -110,8 +110,10 @@
                                 <button type="submit" class="btn btn-premium btn-lg rounded-pill fw-bold">
                                     Establish Appointment <i class="fa-solid fa-arrow-right ms-2"></i>
                                 </button>
-                                <a href="<%= request.getContextPath() %>/dashboard/donor/home.jsp" class="btn btn-light rounded-pill py-2 text-muted fw-bold">
-                                    ← Cancel &amp; Back to Dashboard
+                            </div>
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-3">
+                                <a href="<%= request.getContextPath() %>/dashboard/donor/home.jsp" class="btn btn-outline-secondary rounded-pill py-2 text-white fw-bold">
+                                    Cancel &amp; Back to Dashboard
                                 </a>
                             </div>
                         </form>

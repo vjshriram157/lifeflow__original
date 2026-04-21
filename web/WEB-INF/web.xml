@@ -140,14 +140,13 @@
         <url-pattern>/UpdateStockServlet</url-pattern>
     </servlet-mapping>
 
-    <!-- ================= CHAT ================= -->
     <servlet>
-        <servlet-name>ChatServlet</servlet-name>
-        <servlet-class>com.bloodbank.servlets.ChatServlet</servlet-class>
+        <servlet-name>SupportServlet</servlet-name>
+        <servlet-class>com.bloodbank.servlets.SupportServlet</servlet-class>
     </servlet>
     <servlet-mapping>
-        <servlet-name>ChatServlet</servlet-name>
-        <url-pattern>/api/chat</url-pattern>
+        <servlet-name>SupportServlet</servlet-name>
+        <url-pattern>/SupportServlet</url-pattern>
     </servlet-mapping>
 
 </web-app>

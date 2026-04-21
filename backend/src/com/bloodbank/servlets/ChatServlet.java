@@ -25,8 +25,8 @@ import java.net.URL;
 public class ChatServlet extends HttpServlet {
 
     // ⚠️ IMPORTANT: Get a free key from aistudio.google.com and paste it here!
-    private static final String GEMINI_API_KEY = "AIzaSyAYWLPTNKJDDOf2SUFOFL1HKLiojI2WAb4";
-    private static final String GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-pro-latest:generateContent?key=" + GEMINI_API_KEY;
+    private static final String GEMINI_API_KEY = "AIzaSyAH2ORTXl_wAQ_82cD88e9yVkxqTXHz5bw";
+    private static final String GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + GEMINI_API_KEY;
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
@@ -109,6 +109,8 @@ public class ChatServlet extends HttpServlet {
             // Call Gemini API
             URL url = new URL(GEMINI_URL);
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+            conn.setConnectTimeout(5000); // 5 second timeout
+            conn.setReadTimeout(10000); // 10 second timeout
             conn.setRequestMethod("POST");
             conn.setRequestProperty("Content-Type", "application/json");
             conn.setDoOutput(true);

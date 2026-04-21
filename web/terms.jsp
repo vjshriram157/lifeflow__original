@@ -1,4 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,117 +11,88 @@
     <link href="<%=request.getContextPath()%>/assets/css/theme.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
-        body { padding-top: 0; }
-        .page-header { background: linear-gradient(135deg, rgba(15,23,42,1) 0%, rgba(15,23,42,0.85) 100%); padding: 4rem 0; color: white; text-align: center; }
-        .main-container { margin-top: 2rem; min-height: 40vh;}
-        /* Shared UI Snippets */
-        .top-header { background: #1e293b; color: white; padding: 10px 0; font-size: 0.9rem; }
-        .top-header .brand-logo-text { font-size: 1.2rem; font-weight: 800; display:flex; align-items:center; gap:8px;}
-        .top-header .brand-logo-text i { color: #e11d48; }
-        .top-header span { font-weight: 400; font-size: 0.85rem; color: #cbd5e1; }
-        .btn-outline-white { border: 1px solid rgba(255,255,255,0.2); color: white; border-radius: 50px; font-weight: 600; font-size: 0.8rem; padding: 6px 16px; margin-left:10px;}
-        .btn-orange { background: var(--brand-orange); color: white; border-radius: 50px; font-weight: 600; font-size: 0.8rem; padding: 6px 16px;}
-        .navbar-custom { background: white !important; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); padding-top: 15px; padding-bottom: 15px;}
-        .navbar-custom .nav-link { font-weight: 600; font-size: 0.9rem; color: var(--brand-dark) !important; padding: 10px 20px !important; }
-        .navbar-custom .nav-link:hover { color: var(--brand-orange) !important; }
-        .donate-btn-nav { background: #fee2e2; color: #e11d48; font-weight: 700; border-radius: 50px; padding: 10px 25px; font-size: 0.9rem; border: 1px solid #fecaca; }
-        footer { background-color: var(--brand-dark); color: #a0a8b3; padding: 60px 0 20px 0; }
-        footer h5 { color: #fff; font-weight: 600; margin-bottom: 25px; }
-        footer ul { list-style: none; padding: 0; }
-        footer ul li { margin-bottom: 12px; }
-        footer ul li a { color: #a0a8b3; text-decoration: none; transition: 0.3s; }
-        footer ul li a:hover { color: var(--brand-orange); }
+        .legal-content {
+            line-height: 1.8;
+            color: var(--text-secondary);
+        }
+        .legal-content h3 {
+            color: var(--text-primary);
+            font-weight: 700;
+            margin-top: 2.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .legal-content h3 i {
+            color: var(--primary-crimson);
+            font-size: 1.25rem;
+        }
+        .hero-legal {
+            padding: 8rem 0 4rem;
+            background: radial-gradient(circle at top left, rgba(225, 29, 72, 0.05), transparent),
+                        radial-gradient(circle at bottom right, rgba(30, 41, 59, 0.5), transparent);
+        }
     </style>
 </head>
 <body>
 
-<div class="top-header">
-    <div class="container d-flex justify-content-between align-items-center">
-        <div class="brand-logo-text">
-            <i class="fa-solid fa-heart-pulse"></i>
-            <div>LifeFlow <span>Premium Blood Bank Management</span></div>
-        </div>
-        <div class="d-flex align-items-center">
-            <a href="register.jsp" class="btn btn-orange"><i class="fa-solid fa-user"></i> REGISTER</a>
-            <a href="login.jsp" class="btn btn-outline-white"><i class="fa-solid fa-lock"></i> LOGIN</a>
-        </div>
-    </div>
-</div>
+    <%@ include file="/WEB-INF/fragments/header.jspf" %>
 
-<nav class="navbar navbar-expand-lg navbar-custom">
-    <div class="container d-flex justify-content-between">
-        <button class="navbar-toggler text-white bg-dark" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"><i class="fa-solid fa-bars"></i></button>
-        <div class="collapse navbar-collapse" id="mainNav">
-            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                <li class="nav-item"><a class="nav-link" href="index.jsp">HOME</a></li>
-                <li class="nav-item"><a class="nav-link" href="findBloodBank.jsp">FIND BLOOD</a></li>
-                <li class="nav-item"><a class="nav-link" href="blog.jsp">BLOG</a></li>
-                <li class="nav-item"><a class="nav-link" href="register.jsp">DONATE BLOOD</a></li>
-                <li class="nav-item"><a class="nav-link" href="login.jsp">LOGIN</a></li>
-            </ul>
+    <section class="hero-legal text-center">
+        <div class="container fade-in-up">
+            <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 px-3 py-2 rounded-pill mb-3">Service Agreement</span>
+            <h1 class="display-3 fw-bold text-white mb-3" style="font-family: 'Poppins';">Terms of Service</h1>
+            <p class="lead text-secondary mx-auto" style="max-width: 650px;">
+                User responsibilities, service scope, and legal limitations of the LifeFlow platform.
+            </p>
         </div>
-        <a href="register.jsp" class="donate-btn-nav text-decoration-none">BECOME A DONOR</a>
-    </div>
-</nav>
+    </section>
 
-<div class="page-header">
-    <div class="container fade-in-up">
-        <h1 class="display-4 fw-bold mb-3" style="font-family:'Poppins';">Terms of Service</h1>
-        <p class="lead text-white-50 mx-auto" style="max-width: 600px;">User agreement and liabilities.</p>
-    </div>
-</div>
+    <main class="container pb-5 mb-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-9">
+                <div class="card-premium p-4 p-md-5 fade-in-up delay-100">
+                    <div class="legal-content">
+                        <p class="mb-5 italic text-white-50">Last Updated: April 21, 2026</p>
 
-<main class="main-container container pb-5">
-    <div class="row justify-content-center">
-        <div class="col-lg-8">
-            <h2 class="text-danger mt-5"><i class="fa-solid fa-scale-balanced"></i> Fair Use</h2>
-            <p class="text-muted mt-3">By registering, you agree that you are offering voluntary blood donation. LifeFlow acts strictly as a locating aggregator and holds no liability over individual clinic practices.</p>
-        </div>
-    </div>
-</main>
+                        <h3><i class="fa-solid fa-hospital"></i> 1. Scope of Service</h3>
+                        <p>
+                            LifeFlow is a digital aggregator and logistics management platform for blood donors and blood banks. We facilitate the discovery of stock levels and donor matches. <strong>LifeFlow is not a medical facility</strong> and does not perform blood extractions or medical procedures directly.
+                        </p>
 
-<footer>
-    <div class="container">
-        <div class="row">
-            <div class="col-md-4 mb-4">
-                <div class="brand-logo-text mb-3" style="font-size:1.5rem; font-weight:800; color:white;">
-                    <i class="fa-solid fa-heart-pulse text-danger"></i> LifeFlow <span style="font-size:0.9rem; font-weight:400; color:#ddd;">Premium Blood Bank</span>
+                        <h3><i class="fa-solid fa-user-check"></i> 2. Donor Eligibility</h3>
+                        <p>
+                            By registering as a donor, you affirm that you satisfy all local health regulations for blood donation, including being of legal age and free from disqualifying medical conditions. You are responsible for ensuring that all medical history snapshots provided to the platform are accurate and truthful.
+                        </p>
+
+                        <h3><i class="fa-solid fa-triangle-exclamation"></i> 3. User Conduct</h3>
+                        <p>
+                            Falsification of blood stock levels, medical history, or emergency broadcast requests is strictly prohibited. Such actions will result in immediate permanent suspension of the account and, where applicable, reporting to local health authorities for endangering public safety.
+                        </p>
+
+                        <h3><i class="fa-solid fa-scale-balanced"></i> 4. Limitation of Liability</h3>
+                        <p>
+                            LifeFlow makes no guarantees regarding the clinical safety or quality of blood stock at individual listed blood banks. Interactions between donors and banks are governed by their respective local laws. LifeFlow is not liable for outcomes resulting from independent clinic practices.
+                        </p>
+
+                        <h3><i class="fa-solid fa-link-slash"></i> 5. Termination</h3>
+                        <p>
+                            We reserve the right to suspend or terminate access to the platform for any user who violates these terms or engages in behavior that compromises the integrity of the donation network.
+                        </p>
+
+                        <div class="mt-5 p-4 rounded-4 bg-white bg-opacity-5 border border-white border-opacity-10 text-center">
+                            <p class="mb-0 small text-secondary">
+                                Continued use of the platform constitutes acceptance of these terms. For corporate inquiries, contact <a href="mailto:lifeflowad@gmail.com" class="text-danger">lifeflowad@gmail.com</a>
+                            </p>
+                        </div>
+                    </div>
                 </div>
-                <h4 class="text-white mt-4 fw-bold">Pioneering Health<br>Tech Solutions</h4>
-            </div>
-            <div class="col-md-2 col-6 mb-4">
-                <h5>Platform</h5>
-                <ul>
-                    <li><a href="index.jsp">Home</a></li>
-                    <li><a href="findBloodBank.jsp">Find Blood</a></li>
-                    <li><a href="login.jsp">Login</a></li>
-                    <li><a href="register.jsp">Register</a></li>
-                </ul>
-            </div>
-            <div class="col-md-2 col-6 mb-4">
-                <h5>Features</h5>
-                <ul>
-                    <li><a href="features.jsp">Instant Search</a></li>
-                    <li><a href="features.jsp">Stock Management</a></li>
-                    <li><a href="features.jsp">SMS Alerts</a></li>
-                    <li><a href="features.jsp">Firebase Realtime</a></li>
-                </ul>
-            </div>
-            <div class="col-md-4 mb-4">
-                <h5>Support</h5>
-                <ul>
-                    <li><a href="contact.jsp">Contact Admin</a></li>
-                    <li><a href="privacy.jsp">Privacy Policy</a></li>
-                    <li><a href="terms.jsp">Terms of Service</a></li>
-                </ul>
             </div>
         </div>
-        <div class="footer-bottom">
-            <p class="mb-0">Copyright © 2026. Designed & Developed by <span style="color:var(--brand-orange)">Vj</span></p>
-        </div>
-    </div>
-</footer>
+    </main>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <%@ include file="/WEB-INF/fragments/footer.jspf" %>
+
 </body>
 </html>

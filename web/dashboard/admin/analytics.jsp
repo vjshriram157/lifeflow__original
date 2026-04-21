@@ -23,15 +23,29 @@
 <body>
 <div class="d-flex">
     <!-- SIDEBAR -->
-    <% request.setAttribute("activePage", "analytics"); %>
-    <jsp:include page="../../WEB-INF/fragments/sidebar-admin.jspf" />
+    <div class="sidebar p-4">
+        <a href="<%=request.getContextPath()%>/index.jsp" class="brand mb-5 text-decoration-none">
+            <i class="fa-solid fa-droplet text-danger"></i> Life<span class="text-white">Flow</span>
+            <span class="badge bg-danger ms-2 fs-6 rounded-pill" style="font-family:'Inter'; letter-spacing:0">Admin</span>
+        </a>
+        <ul class="nav flex-column gap-2 mt-4">
+            <li><a href="home.jsp" class="nav-link"><i class="fa-solid fa-border-all"></i> Dashboard</a></li>
+            <li><a href="<%=request.getContextPath()%>/adminPendingApprovals.jsp" class="nav-link"><i class="fa-solid fa-user-check"></i> Approvals</a></li>
+            <li><a href="emergencyBroadcast.jsp" class="nav-link"><i class="fa-solid fa-tower-broadcast"></i> Emergencies</a></li>
+            <li><a href="analytics.jsp" class="nav-link active"><i class="fa-solid fa-chart-line"></i> Analytics</a></li>
+            <li><a href="adminDirectory.jsp" class="nav-link"><i class="fa-solid fa-address-book"></i> User Directory</a></li>
+        </ul>
+        <div class="mt-auto pt-5 pb-3">
+            <a href="<%=request.getContextPath()%>/LogoutServlet" class="btn btn-outline-light btn-sm w-100 rounded-pill"><i class="fa-solid fa-right-from-bracket me-2"></i>Sign Out</a>
+        </div>
+    </div>
 
     <!-- MAIN CONTENT -->
     <div class="container-fluid p-4 p-md-5 w-100">
         <div class="d-flex justify-content-between align-items-center mb-5 fade-in-up">
             <div>
                 <h2 class="fw-bold mb-1">Intelligence & Forecasting</h2>
-                <p class="text-muted">Real-time data visualization of donation volume and shortage heatmaps.</p>
+                <p class="text-white-50">Real-time data visualization of donation volume and shortage heatmaps.</p>
             </div>
             <div>
                 <button class="btn btn-outline-secondary rounded-pill px-4" onclick="window.location.reload()"><i class="fa-solid fa-rotate-right me-2"></i>Refresh Data</button>
@@ -66,6 +80,36 @@
                 </div>
             </div>
         </div>
+
+        <!-- AI Forecast Section -->
+        <div class="row mt-4 mb-5 fade-in-up delay-300">
+            <div class="col-12">
+                <div class="card card-modern">
+                    <div class="card-body p-4 p-md-5">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h5 class="fw-bold mb-0"><i class="fa-solid fa-microchip text-primary me-2"></i> AI-Driven Demand Forecasting</h5>
+                            <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 shadow-sm">30-Day Outlook</span>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-modern align-middle mb-0" id="forecastTable">
+                                <thead class="text-white-50 text-uppercase" style="font-size: 0.75rem; letter-spacing: 1px;">
+                                    <tr>
+                                        <th>Facility ID</th>
+                                        <th>Blood Group</th>
+                                        <th>Current Stock</th>
+                                        <th>Predicted Demand (30 Days)</th>
+                                        <th>Status Indicator</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="forecastBody">
+                                    <tr><td colspan='5' class='text-center py-4'><i class='fa-solid fa-spinner fa-spin text-white-50 me-2'></i> Running prediction models...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -82,7 +126,7 @@
             if(data.error) return console.error("Analytics Error: " + data.error);
             const rawData = data.data || [];
             if(rawData.length === 0) {
-                document.getElementById('donationChart').parentElement.innerHTML = '<div class="h-100 d-flex align-items-center justify-content-center flex-column text-muted"><i class="fa-solid fa-chart-bar fs-1 mb-3 text-light"></i><p>No completed donations on record yet.</p></div>';
+                document.getElementById('donationChart').parentElement.innerHTML = '<div class="h-100 d-flex align-items-center justify-content-center flex-column text-white-50"><i class="fa-solid fa-chart-bar fs-1 mb-3 text-light"></i><p>No completed donations on record yet.</p></div>';
                 return;
             }
             
@@ -150,8 +194,8 @@
             const points = data.points || [];
             if(points.length === 0) {
                 const mapEl = document.getElementById('heatmap');
-                mapEl.classList.add('d-flex', 'align-items-center', 'justify-content-center', 'bg-light');
-                mapEl.innerHTML = '<div class="text-center text-muted"><i class="fa-solid fa-earth-americas fs-1 mb-3 text-light"></i><p class="m-0">No blood shortages reported across regions.</p></div>';
+                mapEl.classList.add('d-flex', 'align-items-center', 'justify-content-center', 'bg-dark');
+                mapEl.innerHTML = '<div class="text-center text-white"><i class="fa-solid fa-earth-americas fs-1 mb-3 text-white"></i><p class="m-0">No blood shortages reported across regions.</p></div>';
                 return;
             }
             
@@ -172,6 +216,52 @@
                 map.fitBounds([[Math.min(...lats), Math.min(...lngs)], [Math.max(...lats), Math.max(...lngs)]], {padding: [50, 50]});
             }
         }).catch(err => console.error(err));
+
+    // Fetch and render Forecast
+    fetch('<%=request.getContextPath()%>/api/demand-prediction')
+        .then(res => res.json())
+        .then(data => {
+            const tbody = document.getElementById('forecastBody');
+            if(data.error) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-danger py-4"><i class="fa-solid fa-triangle-exclamation me-2"></i> Error: ${data.error}</td></tr>`;
+                return;
+            }
+            const predictions = data.predictions || [];
+            if(predictions.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center text-white-50 py-5">Insufficient historical data to generate reliable forecasts.</td></tr>`;
+                return;
+            }
+            
+            // Sort by risk (highest deficit first)
+            predictions.sort((a, b) => (b.forecastUnits - b.currentStock) - (a.forecastUnits - a.currentStock));
+            
+            let html = '';
+            predictions.forEach(p => {
+                const deficit = p.forecastUnits - p.currentStock;
+                let statusHtml = '';
+                let trClass = '';
+                
+                if(deficit > 0) {
+                    statusHtml = `<span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 rounded-pill px-3"><i class="fa-solid fa-arrow-trend-down me-1"></i> Critical Risk (Short ${deficit} units)</span>`;
+                    trClass = 'bg-danger bg-opacity-10'; // Gentle highlight
+                } else if(deficit > -5) {
+                    statusHtml = `<span class="badge bg-warning bg-opacity-10 text-warning-emphasis border border-warning border-opacity-25 rounded-pill px-3"><i class="fa-solid fa-scale-unbalanced me-1"></i> Marginal Safety</span>`;
+                } else {
+                    statusHtml = `<span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill px-3"><i class="fa-solid fa-check me-1"></i> Optimal Stock</span>`;
+                }
+
+                html += `<tr class="${deficit > 0 ? '' : ''}">
+                    <td><div class="fw-bold text-white-50 small" style="font-family:monospace;">${p.bankId.length > 10 ? p.bankId.substring(0,8)+'...' : p.bankId}</div></td>
+                    <td><span class="badge badge-soft-danger px-3 fs-6">${p.bloodGroup}</span></td>
+                    <td class="fw-bold ${p.currentStock < 5 ? 'text-danger' : 'text-white'}">${p.currentStock} Units</td>
+                    <td class="fw-bold text-primary">${p.forecastUnits} Units</td>
+                    <td>${statusHtml}</td>
+                </tr>`;
+            });
+            tbody.innerHTML = html;
+        }).catch(err => {
+            document.getElementById('forecastBody').innerHTML = `<tr><td colspan="5" class="text-danger py-4">System failed to analyze data models.</td></tr>`;
+        });
 </script>
 </body>
 </html>

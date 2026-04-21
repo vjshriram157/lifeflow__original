@@ -35,8 +35,9 @@ public class AuthFilter implements Filter {
         boolean loggedIn = (session != null && session.getAttribute("userId") != null);
         boolean loginRequest = uri.equals(loginPage) || uri.endsWith("LoginServlet");
 
-        // ✅ Allow public APIs (for mobile app)
-        if (uri.contains("/api/locator") || uri.contains("/api/register-device")) {
+        // ✅ Allow public APIs (for mobile app, chatbot & admin dispatch)
+        if (uri.contains("/api/locator") || uri.contains("/api/register-device") 
+                || uri.contains("/api/chat") || uri.contains("/api/emergency-broadcast")) {
             chain.doFilter(request, response);
             return;
         }

@@ -9,7 +9,7 @@
 %>
 <div class="sidebar p-4 h-100">
     <a href="<%= root %>/index.jsp" class="brand mb-5 text-decoration-none d-block">
-        <i class="fa-solid fa-droplet text-danger"></i> Life<span class="text-white">Flow</span>
+        <i class="fa-solid fa-heart-pulse text-danger me-1"></i><span class="text-white">Life</span><span class="text-danger">Flow</span>
         <span class="badge bg-danger ms-2 fs-6 rounded-pill" style="font-family:'Inter'; letter-spacing:0">Admin</span>
     </a>
     
@@ -39,6 +39,16 @@
                 <i class="fa-solid fa-address-book"></i> User Directory
             </a>
         </li>
+        <li>
+            <a href="<%= root %>/dashboard/admin/campaigns.jsp" class="nav-link <%= "campaigns".equals(activePage) ? "active" : "" %>">
+                <i class="fa-solid fa-bullhorn"></i> Campaigns
+            </a>
+        </li>
+        <li>
+            <a href="<%= root %>/dashboard/admin/blogCMS.jsp" class="nav-link <%= "content".equals(activePage) ? "active" : "" %>">
+                <i class="fa-solid fa-pen-nib"></i> Content Management
+            </a>
+        </li>
     </ul>
 
     <div class="mt-auto pt-5 pb-3">
@@ -50,7 +60,7 @@
                     </div>
                     <div class="overflow-hidden">
                         <p class="text-white mb-0 fw-bold text-truncate" style="font-size: 0.85rem;"><%= session.getAttribute("fullName") %></p>
-                        <p class="text-muted mb-0 small text-truncate">System Administrator</p>
+                        <p class="text-white-50 mb-0 small text-truncate">System Administrator</p>
                     </div>
                 </div>
             </div>

@@ -31,7 +31,7 @@
         <div class="d-flex justify-content-between align-items-center mb-5 fade-in-up">
             <div>
                 <h2 class="fw-bold mb-1">Verify Pending Registrations</h2>
-                <p class="text-muted">Review and approve new donors and blood banks to grant them system access.</p>
+                <p class="text-white-50">Review and approve new donors and blood banks to grant them system access.</p>
             </div>
         </div>
 
@@ -41,7 +41,7 @@
                 <h4 class="fw-bold mb-4"><i class="fa-solid fa-users text-danger me-2"></i> Pending Donors</h4>
                 <div class="table-responsive">
                     <table class="table table-modern align-middle mb-0">
-                        <thead class="bg-light">
+                        <thead class="text-white-50 text-uppercase" style="font-size: 0.75rem; letter-spacing: 1px;">
                         <tr>
                             <th>Applicant Name</th>
                             <th>Blood Group</th>
@@ -61,9 +61,9 @@
                                     hasRows = true;
                         %>
                                 <tr>
-                                    <td><div class="fw-bold text-dark"><%= doc.getString("full_name") %></div></td>
+                                    <td><div class="fw-bold text-white"><%= doc.getString("full_name") %></div></td>
                                     <td><span class="badge badge-soft-danger fs-6"><%= doc.getString("blood_group") %></span></td>
-                                    <td class="text-muted"><i class="fa-solid fa-location-dot me-1"></i> <%= doc.getString("city") %></td>
+                                    <td class="text-white-50"><i class="fa-solid fa-location-dot me-1"></i> <%= doc.getString("city") %></td>
                                     <td class="text-end">
                                         <form method="post" action="<%= request.getContextPath() %>/AdminApprovalServlet" class="d-inline">
                                             <input type="hidden" name="type" value="user">
@@ -81,7 +81,7 @@
                                 </tr>
                         <%
                                 }
-                                if (!hasRows) { out.print("<tr><td colspan='4' class='text-center text-muted py-5'><i class='fa-solid fa-clipboard-check mb-2 fs-2 text-light'></i><br>No pending donors. All caught up!</td></tr>"); }
+                                if (!hasRows) { out.print("<tr><td colspan='4' class='text-center text-white-50 py-5'><i class='fa-solid fa-clipboard-check mb-2 fs-2 text-light'></i><br>No pending donors. All caught up!</td></tr>"); }
                             } catch (Exception e) { out.print("<tr><td colspan='4' class='text-danger'>Error: " + e.getMessage() + "</td></tr>"); }
                         %>
                         </tbody>
@@ -96,7 +96,7 @@
                 <h4 class="fw-bold mb-4"><i class="fa-solid fa-hospital text-danger me-2"></i> Pending Blood Banks</h4>
                 <div class="table-responsive">
                     <table class="table table-modern align-middle mb-0">
-                        <thead class="bg-light">
+                        <thead class="text-white-50 text-uppercase" style="font-size: 0.75rem; letter-spacing: 1px;">
                         <tr>
                             <th>Facility Name</th>
                             <th>City/Area</th>
@@ -115,8 +115,8 @@
                                     hasRows2 = true;
                         %>
                                 <tr>
-                                    <td><div class="fw-bold text-dark"><%= doc.getString("full_name") %></div></td>
-                                    <td class="text-muted"><i class="fa-solid fa-location-dot me-1"></i> <%= doc.getString("city") %></td>
+                                    <td><div class="fw-bold text-white"><%= doc.getString("full_name") %></div></td>
+                                    <td class="text-white-50"><i class="fa-solid fa-location-dot me-1"></i> <%= doc.getString("city") %></td>
                                     <td class="text-end">
                                         <form method="post" action="<%= request.getContextPath() %>/AdminApprovalServlet" class="d-inline">
                                             <input type="hidden" name="type" value="user">
@@ -134,7 +134,7 @@
                                 </tr>
                         <%
                                 }
-                                if (!hasRows2) { out.print("<tr><td colspan='3' class='text-center text-muted py-5'><i class='fa-solid fa-clipboard-check mb-2 fs-2 text-light'></i><br>No pending blood banks. All caught up!</td></tr>"); }
+                                if (!hasRows2) { out.print("<tr><td colspan='3' class='text-center text-white-50 py-5'><i class='fa-solid fa-clipboard-check mb-2 fs-2 text-light'></i><br>No pending blood banks. All caught up!</td></tr>"); }
                             } catch (Exception e) { out.print("<tr><td colspan='3' class='text-danger'>Error: " + e.getMessage() + "</td></tr>"); }
                         %>
                         </tbody>

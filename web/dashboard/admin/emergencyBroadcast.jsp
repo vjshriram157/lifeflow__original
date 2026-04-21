@@ -15,20 +15,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link href="<%=request.getContextPath()%>/assets/css/theme.css" rel="stylesheet">
+    <link href="<%=request.getContextPath()%>/assets/css/theme.css?v=4" rel="stylesheet">
 </head>
 <body>
 <div class="d-flex">
     <!-- SIDEBAR -->
     <% request.setAttribute("activePage", "emergencies"); %>
-    <jsp:include page="../../WEB-INF/fragments/sidebar-admin.jspf" />
+    <jsp:include page="/WEB-INF/fragments/sidebar-admin.jspf" />
 
     <!-- MAIN CONTENT -->
     <div class="container-fluid p-4 p-md-5 w-100">
         <div class="d-flex justify-content-between align-items-center mb-5 fade-in-up">
             <div>
                 <h2 class="fw-bold mb-1">Emergency Operations Center</h2>
-                <p class="text-muted">Broadcast critical alerts instantly to registered donors within range.</p>
+                <p class="text-white-50">Broadcast critical alerts instantly to registered donors within range.</p>
             </div>
         </div>
         
@@ -40,8 +40,8 @@
                 </div>
                 
                 <div class="table-responsive">
-                    <table class="table table-modern align-middle mb-0">
-                        <thead class="bg-light">
+                    <table class="table table-modern align-middle mb-0 text-white">
+                        <thead class="text-white-50 text-uppercase" style="font-size: 0.75rem; letter-spacing: 1px;">
                             <tr>
                                 <th>Facility Details</th>
                                 <th>City / Area</th>
@@ -78,16 +78,16 @@
 %>
                             <tr>
                                 <td>
-                                    <div class="fw-bold text-dark"><%= bankName != null ? bankName : "Unknown Bank" %></div>
-                                    <div class="text-muted small"><i class="fa-solid fa-boxes-stacked me-1"></i> Auto System Trigger</div>
+                                    <div class="fw-bold text-white"><%= bankName != null ? bankName : "Unknown Bank" %></div>
+                                    <div class="text-light text-opacity-75 small"><i class="fa-solid fa-boxes-stacked me-1"></i> Auto System Trigger</div>
                                 </td>
-                                <td class="text-muted"><i class="fa-solid fa-location-dot me-1 text-danger"></i> <%= city != null ? city : "N/A" %></td>
+                                <td class="text-light text-opacity-75"><i class="fa-solid fa-location-dot me-1 text-danger"></i> <%= city != null ? city : "N/A" %></td>
                                 <td>
                                     <span class="badge bg-danger rounded-pill px-3 fs-6 shadow-sm"><i class="fa-solid fa-droplet me-1"></i> <%= bloodGroup %></span>
                                 </td>
                                 <td>
-                                    <h5 class="fw-bold mb-0 text-dark">
-                                        <%= units != null ? units : 0 %> <span class="text-muted fs-6 fw-normal">/ <%= safetyStock %> Required</span>
+                                    <h5 class="fw-bold mb-0 text-white">
+                                        <%= units != null ? units : 0 %> <span class="text-white-50 fs-6 fw-normal">/ <%= safetyStock %> Required</span>
                                     </h5>
                                 </td>
                                 <td class="text-end">
@@ -119,17 +119,17 @@
             String bloodGroup = aDoc.getString("blood_group");
             String msg = aDoc.getString("message");
 %>
-                            <tr class="table-danger">
+                            <tr>
                                 <td>
-                                    <div class="fw-bold text-dark"><%= bankName != null ? bankName : "Unknown Bank" %></div>
+                                    <div class="fw-bold text-white"><%= bankName != null ? bankName : "Unknown Bank" %></div>
                                     <div class="text-danger small fw-bold"><i class="fa-solid fa-triangle-exclamation me-1"></i> Manual Override</div>
                                 </td>
-                                <td class="text-muted"><i class="fa-solid fa-location-dot me-1 text-danger"></i> <%= city != null ? city : "N/A" %></td>
+                                <td class="text-light text-opacity-75"><i class="fa-solid fa-location-dot me-1 text-danger"></i> <%= city != null ? city : "N/A" %></td>
                                 <td>
                                     <span class="badge bg-danger rounded-pill px-3 fs-6 shadow-sm"><i class="fa-solid fa-droplet me-1"></i> <%= bloodGroup %></span>
                                 </td>
                                 <td>
-                                    <span class="small text-dark"><em>"<%= msg != null ? msg : "Urgent request." %>"</em></span>
+                                    <span class="small text-white-50"><em>"<%= msg != null ? msg : "Urgent request." %>"</em></span>
                                 </td>
                                 <td class="text-end">
                                     <button class="btn btn-outline-danger btn-sm rounded-pill px-4 fw-bold"
@@ -147,7 +147,7 @@
     if (!any) {
 %>
                             <tr>
-                                <td colspan="5" class="text-center text-muted py-5">
+                                <td colspan="5" class="text-center text-white-50 py-5">
                                     <i class="fa-solid fa-shield-heart fs-1 text-success mb-3 opacity-50"></i>
                                     <h5 class="fw-bold">All Supplies Stable</h5>
                                     <p class="mb-0">No blood groups are reporting levels beneath the safety stock threshold.</p>
@@ -164,9 +164,28 @@
     </div>
 </div>
 
+<!-- Toast Notification -->
+<div class="position-fixed top-0 end-0 p-4" style="z-index: 9999;">
+    <div id="dispatchToast" class="toast align-items-center border-0" role="alert" aria-live="assertive" data-bs-autohide="true" data-bs-delay="6000">
+        <div class="d-flex">
+            <div class="toast-body fw-bold" id="toastMessage" style="font-size: 1rem;"></div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+</div>
+
 <script>
+    function showToast(message, isSuccess) {
+        const toastEl = document.getElementById('dispatchToast');
+        const msgEl = document.getElementById('toastMessage');
+        msgEl.textContent = message;
+        toastEl.className = 'toast align-items-center border-0 text-white ' + (isSuccess ? 'bg-success' : 'bg-danger');
+        const toast = new bootstrap.Toast(toastEl);
+        toast.show();
+    }
+
     function sendBroadcast(bankId, bankName, bloodGroup) {
-        if (!confirm("Dispatch high-priority push notification for " + bloodGroup + " donors near " + bankName + "?")) {
+        if (!confirm('Dispatch high-priority alert for ' + bloodGroup + ' donors near ' + bankName + '?')) {
             return;
         }
 
@@ -176,25 +195,25 @@
         btn.disabled = true;
 
         const formData = new URLSearchParams();
-        formData.append("bankId", bankId);
-        formData.append("bloodGroup", bloodGroup);
-        formData.append("radiusKm", "10");
+        formData.append('bankId', bankId);
+        formData.append('bloodGroup', bloodGroup);
+        formData.append('radiusKm', '100');
 
-        fetch("<%= request.getContextPath() %>/api/emergency-broadcast", {
-            method: "POST",
+        fetch('<%= request.getContextPath() %>/api/emergency-broadcast', {
+            method: 'POST',
             body: formData,
-            headers: { "Content-Type": "application/x-www-form-urlencoded" }
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
         })
-        .then(response => response.json().then(data => ({ status: response.status, body: data })))
-        .then(res => {
-            if (res.status === 200) {
-                alert("Success!\nAlert ID: " + res.body.alertId + "\nDonors Notified: " + res.body.notifiedCount);
+        .then(async res => {
+            const data = await res.json();
+            if (res.ok) {
+                showToast('✅ Dispatched! ' + (data.emailCount || 0) + ' donors notified by email.', true);
             } else {
-                alert("Error: " + (res.body.error || "Failed to dispatch request"));
+                showToast('❌ Error: ' + (data.error || 'Dispatch failed'), false);
             }
         })
         .catch(err => {
-            alert("Network error: Could not connect to dispatch server.");
+            showToast('❌ Network error: Could not reach dispatch server.', false);
             console.error(err);
         })
         .finally(() => {

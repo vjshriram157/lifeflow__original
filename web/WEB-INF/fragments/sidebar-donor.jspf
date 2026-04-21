@@ -1,0 +1,59 @@
+<%-- 
+    LifeFlow Donor Sidebar Fragment
+    Requires: activePage variable to be set in the including page (e.g., <% String activePage = "my_history"; %>)
+--%>
+<%
+    String activePage = (String) request.getAttribute("activePage");
+    if (activePage == null) activePage = ""; 
+    String root = request.getContextPath();
+    String userName = (String) session.getAttribute("fullName");
+    if (userName == null) userName = "Verified Donor";
+%>
+<div class="sidebar p-4 h-100">
+    <a href="<%= root %>/index.jsp" class="brand mb-5 text-decoration-none d-block">
+        <i class="fa-solid fa-heart-pulse text-danger me-1"></i><span class="text-white">Life</span><span class="text-danger">Flow</span>
+        <span class="badge bg-danger ms-2 fs-6 rounded-pill" style="font-family:'Inter'; letter-spacing:0">Donor</span>
+    </a>
+    
+    <ul class="nav flex-column gap-2 mt-4">
+        <li>
+            <a href="<%= root %>/dashboard/donor/home.jsp" class="nav-link <%= "my_history".equals(activePage) ? "active" : "" %>">
+                <i class="fa-solid fa-clock-rotate-left"></i> My History
+            </a>
+        </li>
+        <li>
+            <a href="<%= root %>/dashboard/donor/requestBlood.jsp" class="nav-link <%= "request_blood".equals(activePage) ? "active" : "" %>">
+                <i class="fa-solid fa-hand-holding-droplet"></i> Request Blood
+            </a>
+        </li>
+        <li>
+            <a href="<%= root %>/dashboard/donor/findDonors.jsp" class="nav-link <%= "find_donors".equals(activePage) ? "active" : "" %>">
+                <i class="fa-solid fa-magnifying-glass"></i> Find Donors
+            </a>
+        </li>
+        <li>
+            <a href="<%= root %>/BookAppointmentServlet" class="nav-link <%= "donate_blood".equals(activePage) ? "active" : "" %>">
+                <i class="fa-regular fa-calendar-plus"></i> Donate Blood
+            </a>
+        </li>
+    </ul>
+
+    <div class="mt-auto pt-5 pb-3">
+        <div class="card bg-dark border-secondary border-opacity-25 mb-4 rounded-4 overflow-hidden">
+            <div class="card-body p-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="bg-primary bg-opacity-25 border border-primary border-opacity-50 text-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 35px; height: 35px;">
+                        <i class="fa-solid fa-user-check fs-6"></i>
+                    </div>
+                    <div class="overflow-hidden">
+                        <p class="text-white mb-0 fw-bold text-truncate" style="font-size: 0.85rem;"><%= userName %></p>
+                        <p class="text-white-50 mb-0 small text-truncate">Verified Donor</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <a href="<%= root %>/LogoutServlet" class="btn btn-outline-light btn-sm w-100 rounded-pill py-2 border-opacity-25">
+            <i class="fa-solid fa-right-from-bracket me-2"></i>Sign Out
+        </a>
+    </div>
+</div>

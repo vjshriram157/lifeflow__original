@@ -16,50 +16,93 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link href="<%=request.getContextPath()%>/assets/css/theme.css" rel="stylesheet">
+    <link href="<%=request.getContextPath()%>/assets/css/theme.css?v=4" rel="stylesheet">
 </head>
 <body>
 <div class="d-flex">
     <!-- SIDEBAR -->
-    <div class="sidebar p-4">
-        <a href="<%=request.getContextPath()%>/index.jsp" class="brand mb-5 text-decoration-none">
-            <i class="fa-solid fa-droplet text-danger"></i> Life<span class="text-white">Flow</span>
-            <span class="badge bg-danger ms-2 fs-6 rounded-pill" style="font-family:'Inter'; letter-spacing:0">Donor</span>
-        </a>
-        <ul class="nav flex-column gap-2 mt-4">
-            <li><a href="<%=request.getContextPath()%>/dashboard/donor/home.jsp" class="nav-link active"><i class="fa-solid fa-clock-rotate-left"></i> My History</a></li>
-            <li><a href="<%=request.getContextPath()%>/BookAppointmentServlet" class="nav-link"><i class="fa-regular fa-calendar-plus"></i> Donate Blood</a></li>
-        </ul>
-        <div class="mt-auto pt-5 pb-3">
-            <a href="<%=request.getContextPath()%>/LogoutServlet" class="btn btn-outline-light btn-sm w-100 rounded-pill"><i class="fa-solid fa-right-from-bracket me-2"></i>Sign Out</a>
-        </div>
-    </div>
+    <% request.setAttribute("activePage", "my_history"); %>
+    <jsp:include page="/WEB-INF/fragments/sidebar-donor.jspf" />
 
     <!-- MAIN CONTENT -->
     <div class="container-fluid p-4 p-md-5 w-100">
         <div class="d-flex justify-content-between align-items-center mb-5 fade-in-up">
             <div>
-                <h2 class="fw-bold mb-1">Donor Dashboard</h2>
-                <p class="text-muted">Track your life-saving contributions and manage upcoming appointments.</p>
+                <h2 class="fw-bold mb-1 text-white">Donor Dashboard</h2>
+                <p class="text-light text-opacity-75">Track your life-saving contributions and manage upcoming appointments.</p>
             </div>
-            <a href="<%= request.getContextPath() %>/BookAppointmentServlet" class="btn btn-premium rounded-pill px-4 shadow-sm">
+            <a href="<%= request.getContextPath() %>/BookAppointmentServlet" class="btn btn-danger rounded-pill px-4 shadow-sm fw-bold border-0" style="background-color: var(--primary-crimson);">
                 <i class="fa-solid fa-heart-pulse me-2"></i> Book Appointment
             </a>
         </div>
 
-        <div class="card card-modern border-warning border-2 fade-in-up delay-100 mb-4 bg-light">
+        <%
+            int completedCount = 0;
+            try {
+                Firestore dbHero = FirebaseConfig.getFirestore();
+                ApiFuture<QuerySnapshot> apptFuture = dbHero.collection("appointments")
+                        .whereEqualTo("donor_id", userId)
+                        .whereEqualTo("status", "COMPLETED").get();
+                completedCount = apptFuture.get().size();
+            } catch (Exception e) {}
+            
+            int impactScore = completedCount * 150;
+            String heroRank = "Bronze Lifesaver";
+            String rankColor = "#cd7f32";
+            if(completedCount >= 10) { heroRank = "Platinum Guardian"; rankColor = "#e5e4e2"; }
+            else if(completedCount >= 5) { heroRank = "Gold Defender"; rankColor = "#ffd700"; }
+            else if(completedCount >= 3) { heroRank = "Silver Warden"; rankColor = "#c0c0c0"; }
+        %>
+        
+        <!-- NEW 3 PANEL STATS -->
+        <div class="row g-4 mb-5 fade-in-up">
+            <!-- Total Donations -->
+            <div class="col-md-4">
+                <div class="card card-modern h-100 position-relative overflow-hidden">
+                    <div class="card-body p-4 d-flex flex-column justify-content-center">
+                        <div class="text-white-50 text-uppercase fw-bold mb-2" style="font-size:0.75rem; letter-spacing:1px">Total Donations</div>
+                        <h1 class="fw-bold text-white mb-0" style="font-size: 3rem; position: relative; z-index: 2;"><%= completedCount %></h1>
+                    </div>
+                    <i class="fa-solid fa-heart-pulse position-absolute" style="color: var(--primary-crimson); font-size: 8rem; right: -1.5rem; bottom: -1.5rem; opacity: 0.8; z-index: 1;"></i>
+                </div>
+            </div>
+            <!-- Impact Score -->
+            <div class="col-md-4">
+                <div class="card card-modern h-100 position-relative overflow-hidden">
+                    <div class="card-body p-4 d-flex flex-column justify-content-center">
+                        <div class="text-white-50 text-uppercase fw-bold mb-2" style="font-size:0.75rem; letter-spacing:1px">Impact Score</div>
+                        <h1 class="fw-bold text-white mb-0" style="font-size: 3rem; position: relative; z-index: 2;"><%= impactScore %> <span class="fs-5 text-white-50">Pts</span></h1>
+                    </div>
+                    <i class="fa-solid fa-bolt position-absolute text-white" style="font-size: 8rem; right: 0.5rem; top: 0.5rem; opacity: 0.9; z-index: 1;"></i>
+                </div>
+            </div>
+            <!-- Current Rank -->
+            <div class="col-md-4">
+                <div class="card card-modern h-100 position-relative overflow-hidden" style="border-right: 4px solid <%= rankColor %> !important">
+                    <div class="card-body p-4 d-flex flex-column justify-content-center">
+                        <div class="text-white-50 text-uppercase fw-bold mb-2" style="font-size:0.75rem; letter-spacing:1px">Current Rank</div>
+                        <h3 class="fw-bold text-white mb-1" style="position: relative; z-index: 2;"><%= heroRank %></h3>
+                        <a href="<%=request.getContextPath()%>/leaderboard.jsp" class="text-info text-decoration-none small" style="position: relative; z-index: 2;">Network Leaderboard &rarr;</a>
+                    </div>
+                    <i class="fa-solid fa-award position-absolute" style="font-size: 8rem; right: -1.5rem; top: -1.5rem; color: <%= rankColor %>; opacity: 0.7; z-index: 1;"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="card card-modern fade-in-up delay-100 mb-4">
             <div class="card-body p-4 p-md-5">
-                <h4 class="fw-bold mb-4 text-warning-emphasis"><i class="fa-solid fa-bell text-warning me-2"></i> Critical Blood Demands Near You</h4>
+                <h4 class="fw-bold mb-4 text-warning"><i class="fa-solid fa-bell me-2 mt-1"></i> Critical Blood Demands Near You</h4>
                 
                 <div class="row g-3">
 <%
     boolean anyAlerts = false;
+    String myBloodGroup = "Unknown";
     try {
         Firestore db = FirebaseConfig.getFirestore();
         
         // 1. Get Donor's Blood Group
         DocumentSnapshot userDoc = db.collection("users").document(userId).get().get();
-        String myBloodGroup = userDoc.getString("blood_group");
+        myBloodGroup = userDoc.getString("blood_group");
         
         if (myBloodGroup != null && !myBloodGroup.isEmpty()) {
             // 2. Fetch Active Emergency Alerts for this blood group
@@ -94,16 +137,16 @@
                 }
 %>
                     <div class="col-md-6">
-                        <div class="p-3 border rounded bg-white shadow-sm position-relative overflow-hidden">
+                        <div class="p-3 border border-secondary border-opacity-25 rounded bg-dark shadow-sm position-relative overflow-hidden">
                             <div class="position-absolute top-0 start-0 w-100 bg-warning" style="height: 4px;"></div>
                             <div class="d-flex justify-content-between align-items-start mb-2">
-                                <h6 class="fw-bold text-dark mb-0"><i class="fa-solid fa-hospital-user text-danger me-1"></i> <%= bName %></h6>
+                                <h6 class="fw-bold text-white mb-0"><i class="fa-solid fa-hospital-user text-danger me-1"></i> <%= bName %></h6>
                                 <span class="badge bg-danger rounded-pill"><%= myBloodGroup %> Needed</span>
                             </div>
-                            <p class="text-muted small mb-2"><i class="fa-solid fa-satellite-dish me-1"></i> <%= radius != null ? radius : 10.0 %>km Alert Radius</p>
-                            <p class="mb-3 fw-medium text-dark"><%= msg != null ? msg : "Urgent requirement dispatched." %></p>
+                            <p class="text-white-50 small mb-2"><i class="fa-solid fa-satellite-dish me-1"></i> <%= radius != null ? radius : 10.0 %>km Alert Radius</p>
+                            <p class="mb-3 fw-medium text-white"><%= msg != null ? msg : "Urgent requirement dispatched." %></p>
                             <div class="d-flex justify-content-between align-items-center">
-                                <small class="text-muted"><i class="fa-regular fa-clock me-1"></i> <%= time %></small>
+                                <small class="text-white-50"><i class="fa-regular fa-clock me-1"></i> <%= time %></small>
                                 <a href="<%= request.getContextPath() %>/BookAppointmentServlet?prefillBankId=<%= bankId %>" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-bold">
                                     Respond Now <i class="fa-solid fa-arrow-right ms-1"></i>
                                 </a>
@@ -113,19 +156,16 @@
 <%
             }
         }
-        if (!anyAlerts) {
+    } catch (Exception e) {}
+    
+    if (!anyAlerts) {
 %>
                     <div class="col-12 text-center py-4">
-                        <div class="d-inline-flex bg-success bg-opacity-10 text-success p-3 rounded-circle mb-3">
+                        <div class="d-inline-flex bg-success bg-opacity-10 text-success p-3 rounded-circle mb-3 border border-success border-opacity-25">
                             <i class="fa-solid fa-check fs-2"></i>
                         </div>
-                        <h6 class="text-muted fw-bold">No critical emergencies for <%= myBloodGroup != null ? myBloodGroup : "your blood type" %> in your area right now.</h6>
+                        <h6 class="text-white-50 fw-bold pb-2">No critical emergencies for <%= myBloodGroup != null ? myBloodGroup : "your blood type" %> in your area right now.</h6>
                     </div>
-<%
-        }
-    } catch (Exception e) {
-%>
-                    <div class="col-12 text-danger">Failed to load alerts: <%= e.getMessage() %></div>
 <%
     }
 %>
@@ -133,13 +173,84 @@
             </div>
         </div>
 
-        <div class="card card-modern fade-in-up delay-200 mb-4">
+        <!-- COMMUNITY REQUESTS -->
+        <div class="card card-modern fade-in-up delay-150 mb-4">
             <div class="card-body p-4 p-md-5">
-                <h4 class="fw-bold mb-4"><i class="fa-solid fa-clock-rotate-left text-danger me-2"></i> Donation History</h4>
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4 class="fw-bold mb-0 text-white"><i class="fa-solid fa-hand-holding-medical text-danger me-2"></i> Community Blood Requests</h4>
+                    <a href="<%=request.getContextPath()%>/dashboard/donor/requestBlood.jsp" class="btn btn-outline-danger rounded-pill px-4 shadow-sm border-2 fw-bold text-white">
+                        Post a Request
+                    </a>
+                </div>
                 
                 <div class="table-responsive">
                     <table class="table table-modern align-middle mb-0">
-                        <thead class="bg-light">
+                        <thead class="text-white-50 text-uppercase" style="font-size: 0.75rem; letter-spacing: 1px;">
+                        <tr>
+                            <th>Requester</th>
+                            <th>Group</th>
+                            <th>Hospital & City</th>
+                            <th>Urgency</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <%
+                            try {
+                                Firestore dbP2p = FirebaseConfig.getFirestore();
+                                java.util.List<QueryDocumentSnapshot> p2pDocs = dbP2p.collection("peer_requests")
+                                    .orderBy("created_at", com.google.cloud.firestore.Query.Direction.DESCENDING)
+                                    .limit(5).get().get().getDocuments();
+                                boolean hasP2p = false;
+                                for (QueryDocumentSnapshot doc : p2pDocs) {
+                                    hasP2p = true;
+                                    String rName = doc.getString("requester_name");
+                                    String rBg = doc.getString("blood_group");
+                                    String hCity = doc.getString("hospital_city");
+                                    String urg = doc.getString("urgency");
+                                    String stat = doc.getString("status");
+                                    String cAt = doc.getString("created_at");
+                                    String rOwnerId = doc.getString("donor_id");
+                                    boolean isMine = (userId != null && userId.equals(rOwnerId));
+                        %>
+                                <tr>
+                                    <td class="fw-bold text-white"><%= rName %></td>
+                                    <td><span class="badge bg-danger rounded-pill px-2 fs-6"><%= rBg %></span></td>
+                                    <td><div class="text-light text-opacity-75 small" style="max-width: 150px;"><%= hCity %></div></td>
+                                    <td><span class="badge <%= "Emergency".equals(urg) ? "bg-danger" : "bg-primary" %> bg-opacity-10 text-<%= "Emergency".equals(urg) ? "danger" : "primary" %> border border-<%= "Emergency".equals(urg) ? "danger" : "primary" %> border-opacity-25 rounded-pill"><%= urg %></span></td>
+                                    <td>
+                                        <span class="badge <%= "COMPLETED".equalsIgnoreCase(stat) ? "bg-success" : "badge-soft-warning" %>"><%= stat %></span>
+                                        <% if (isMine && "PENDING".equalsIgnoreCase(stat)) { %>
+                                            <form action="<%=request.getContextPath()%>/api/peer-request" method="post" class="d-inline ms-2">
+                                                <input type="hidden" name="action" value="complete">
+                                                <input type="hidden" name="requestId" value="<%= doc.getId() %>">
+                                                <button type="submit" class="btn btn-outline-success btn-sm rounded-pill px-2 py-0" style="font-size: 0.65rem;" title="Mark Completed" data-bs-toggle="tooltip">
+                                                    <i class="fa-solid fa-check"></i>
+                                                </button>
+                                            </form>
+                                        <% } %>
+                                    </td>
+                                    <td class="text-light text-opacity-75 small"><%= cAt %></td>
+                                </tr>
+                        <%
+                                }
+                                if(!hasP2p) out.print("<tr><td colspan='6' class='text-center text-white-50 py-5 pt-5 pb-4'>No active community blood requests at this moment.</td></tr>");
+                            } catch (Exception e) {}
+                        %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="card card-modern fade-in-up delay-200 mb-4">
+            <div class="card-body p-4 p-md-5">
+                <h4 class="fw-bold mb-4 text-white"><i class="fa-solid fa-clock-rotate-left text-danger me-2"></i> Donation History</h4>
+                
+                <div class="table-responsive">
+                    <table class="table table-modern align-middle mb-0">
+                        <thead class="text-white-50 text-uppercase" style="font-size: 0.75rem; letter-spacing: 1px;">
                         <tr>
                             <th>Date & Time</th>
                             <th>Partnering Blood Bank</th>
@@ -193,8 +304,8 @@
             else if ("CANCELLED".equalsIgnoreCase(st)) badgeClass = "badge-soft-danger";
 %>
                         <tr>
-                            <td><div class="fw-bold text-dark"><i class="fa-regular fa-calendar me-2 text-muted"></i><%= apptTime != null ? apptTime : "" %></div></td>
-                            <td class="text-muted"><i class="fa-solid fa-building-user me-1 border p-1 rounded"></i> <%= bankName %></td>
+                            <td><div class="fw-bold text-white"><i class="fa-regular fa-calendar me-2 text-white-50"></i><%= apptTime != null ? apptTime : "" %></div></td>
+                            <td class="text-light text-opacity-75"><i class="fa-solid fa-building-user me-1 border border-secondary border-opacity-25 p-1 rounded"></i> <%= bankName %></td>
                             <td><span class="badge <%= badgeClass %> px-3 rounded-pill fs-6"><%= st != null ? st : "" %></span></td>
                             <td class="text-center">
                                 <% if ("COMPLETED".equalsIgnoreCase(st)) { %>
@@ -202,13 +313,13 @@
                                     <i class="fa-solid fa-award me-1"></i> Certificate
                                 </a>
                                 <% } else { %>
-                                <span class="text-muted" style="font-size: 0.8rem;"><i class="fa-solid fa-hourglass-empty me-1"></i> Pending Verification</span>
+                                <span class="text-white-50" style="font-size: 0.8rem;"><i class="fa-solid fa-hourglass-empty me-1"></i> Pending Verification</span>
                                 <% } %>
                             </td>
                         </tr>
 <%
         }
-        if (!any) { out.print("<tr><td colspan='4' class='text-center text-muted py-5'><i class='fa-solid fa-notes-medical fs-1 text-light mb-3'></i><br>No donation appointments recorded on your profile yet.</td></tr>"); }
+        if (!any) { out.print("<tr><td colspan='4' class='text-center text-white-50 py-5 pt-5 pb-5'><i class='fa-solid fa-notes-medical fs-1 text-white-50 mb-3 opacity-50'></i><br>No donation appointments recorded on your profile yet.</td></tr>"); }
     } catch (Exception e) { out.print("<tr><td colspan='4' class='text-danger py-4'>Error loading appointments: " + e.getMessage() + "</td></tr>"); }
 %>
                         </tbody>
@@ -220,7 +331,7 @@
     </div>
 </div>
 
+<jsp:include page="/chatWidget.jsp" />
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<jsp:include page="../../chatWidget.jsp" />
 </body>
 </html>

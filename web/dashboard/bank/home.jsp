@@ -39,7 +39,7 @@
         <div class="d-flex justify-content-between align-items-center mb-5 fade-in-up">
             <div>
                 <h2 class="fw-bold mb-1">Facility Operations</h2>
-                <p class="text-muted">Process incoming donor appointments and accurately track completed donations.</p>
+                <p class="text-white-50">Process incoming donor appointments and accurately track completed donations.</p>
             </div>
             <button class="btn btn-outline-secondary rounded-pill px-4" onclick="window.location.reload()"><i class="fa-solid fa-rotate-right me-2"></i>Refresh Queue</button>
         </div>
@@ -50,7 +50,7 @@
                 <h4 class="fw-bold mb-4"><i class="fa-solid fa-tower-broadcast text-danger me-2"></i> Active Emergency Broadcasts</h4>
                 <div class="table-responsive">
                     <table class="table table-modern align-middle mb-0">
-                        <thead class="bg-light">
+                        <thead class="text-white-50 text-uppercase" style="font-size: 0.75rem; letter-spacing: 1px;">
                             <tr>
                                 <th>Requested Blood Group</th>
                                 <th>Broadcast Radius</th>
@@ -100,9 +100,9 @@ try {
 %>
                             <tr>
                                 <td><span class="badge bg-danger rounded-pill px-3 fs-6 flex-shrink-0"><i class="fa-solid fa-droplet me-1"></i> <%= bg %></span></td>
-                                <td class="text-muted"><i class="fa-solid fa-satellite-dish me-1"></i> <%= rad != null ? rad : 10.0 %> km radius</td>
-                                <td class="text-muted"><i class="fa-regular fa-clock me-1"></i> <%= createdAt != null ? createdAt : "Just now" %></td>
-                                <td><span class="text-dark"><%= msg != null ? msg : "Urgent blood request" %></span></td>
+                                <td class="text-white-50"><i class="fa-solid fa-satellite-dish me-1"></i> <%= rad != null ? rad : 10.0 %> km radius</td>
+                                <td class="text-white-50"><i class="fa-regular fa-clock me-1"></i> <%= createdAt != null ? createdAt : "Just now" %></td>
+                                <td><span class="text-white"><%= msg != null ? msg : "Urgent blood request" %></span></td>
                             </tr>
 <%
         }
@@ -110,7 +110,7 @@ try {
     if (!hasAlerts) {
 %>
                             <tr>
-                                <td colspan="4" class="text-center text-muted py-4">
+                                <td colspan="4" class="text-center text-white-50 py-4">
                                     <i class="fa-solid fa-check-circle fs-3 text-success mb-2 opacity-50"></i><br>
                                     No active emergency broadcasts for this facility.
                                 </td>
@@ -136,7 +136,7 @@ try {
                     <div class="card-body p-4 p-md-5">
                         <div class="d-flex justify-content-between align-items-center mb-4">
                             <h4 class="fw-bold mb-0"><i class="fa-solid fa-boxes-stacked text-danger me-2"></i> Live Inventory Management</h4>
-                            <span class="badge bg-light text-muted rounded-pill px-3 py-2 border">Auto-sync with Admin</span>
+                            <span class="badge border border-secondary border-opacity-25 text-white-50 rounded-pill px-3 py-2">Auto-sync with Admin</span>
                         </div>
                         
                         <div class="row g-3">
@@ -154,8 +154,8 @@ try {
                                     String statusClass = units < 5 ? "text-danger fw-bold" : "text-success";
                             %>
                             <div class="col-md-3 col-6">
-                                <div class="p-3 border rounded-4 text-center bg-light-subtle h-100">
-                                    <div class="small text-muted text-uppercase fw-bold mb-1"><%= g %></div>
+                                <div class="p-3 border border-secondary border-opacity-25 rounded-4 text-center bg-dark h-100">
+                                    <div class="small text-white-50 text-uppercase fw-bold mb-1"><%= g %></div>
                                     <div class="fs-4 <%= statusClass %> mb-2"><%= units %> <small class="fs-6">Units</small></div>
                                     <button class="btn btn-sm btn-outline-danger rounded-pill w-100" data-bs-toggle="modal" data-bs-target="#updateStock<%= g.replace("+","Plus").replace("-","Minus") %>">
                                         Update
@@ -164,7 +164,7 @@ try {
                             </div>
                             <% } %>
                         </div>
-                        <p class="text-muted small mt-4 mb-0"><i class="fa-solid fa-circle-info me-1"></i> Tip: Setting any stock below 5 units will automatically alert the Admin for emergency dispatch.</p>
+                        <p class="text-white-50 small mt-4 mb-0"><i class="fa-solid fa-circle-info me-1"></i> Tip: Setting any stock below 5 units will automatically alert the Admin for emergency dispatch.</p>
                     </div>
                 </div>
             </div>
@@ -190,7 +190,7 @@ try {
                 
                 <div class="table-responsive">
                     <table class="table table-modern align-middle mb-0">
-                        <thead class="bg-light">
+                        <thead class="text-white-50 text-uppercase" style="font-size: 0.75rem; letter-spacing: 1px;">
                             <tr>
                                 <th>Booking ID</th>
                                 <th>Donor Overview</th>
@@ -221,7 +221,7 @@ try {
     if (bankId == null) {
 %>
                             <tr>
-                                <td colspan="5" class="text-center text-muted py-5 text-danger">
+                                <td colspan="5" class="text-center text-white-50 py-5 text-danger">
                                     <i class="fa-solid fa-circle-exclamation fs-1 mb-3"></i><br>
                                     Bank profile not found or linked. Please contact the administrator.
                                 </td>
@@ -263,17 +263,17 @@ try {
             }
 %>
                             <tr>
-                                <td><span class="text-muted fw-bold">#<%= apptId.substring(0, Math.min(8, apptId.length())) %></span></td>
+                                <td><span class="text-white-50 fw-bold">#<%= apptId.substring(0, Math.min(8, apptId.length())) %></span></td>
                                 <td>
-                                    <div class="fw-bold text-dark"><i class="fa-solid fa-user text-muted me-1"></i> <%= donorName %></div>
-                                    <div class="text-muted" style="font-size: 0.85rem;"><i class="fa-solid fa-phone me-1"></i> <%= donorPhone %></div>
+                                    <div class="fw-bold text-white"><i class="fa-solid fa-user text-white-50 me-1"></i> <%= donorName %></div>
+                                    <div class="text-white-50" style="font-size: 0.85rem;"><i class="fa-solid fa-phone me-1"></i> <%= donorPhone %></div>
                                 </td>
                                 <td>
                                     <span class="badge badge-soft-danger px-3 shadow-sm" style="font-size: 0.9rem;">
                                         <%= bloodGroup %>
                                     </span>
                                 </td>
-                                <td class="text-muted fw-bold"><i class="fa-regular fa-clock me-1"></i> <%= apptTime != null ? apptTime : "" %></td>
+                                <td class="text-white-50 fw-bold"><i class="fa-regular fa-clock me-1"></i> <%= apptTime != null ? apptTime : "" %></td>
                                 <td class="text-end">
                                     <% if ("PENDING".equals(st)) { %>
                                     <form action="<%= request.getContextPath() %>/CompleteAppointmentServlet" method="post" style="display:inline;">
@@ -292,7 +292,7 @@ try {
         if (!any) {
 %>
                             <tr>
-                                <td colspan="5" class="text-center text-muted py-5">
+                                <td colspan="5" class="text-center text-white-50 py-5">
                                     <i class="fa-solid fa-calendar-xmark fs-1 text-light mb-3"></i><br>
                                     No incoming appointments found for this facility.
                                 </td>
@@ -325,14 +325,17 @@ try {
 %>
 <div class="modal fade" id="updateStock<%= g.replace("+","Plus").replace("-","Minus") %>" tabindex="-1">
     <div class="modal-dialog modal-sm modal-dialog-centered">
-        <div class="modal-content border-0 shadow" style="border-radius: 1rem;">
+        <div class="modal-content bg-dark text-white border border-secondary border-opacity-25 shadow" style="border-radius: 1rem;">
             <form action="<%= request.getContextPath() %>/UpdateStockServlet" method="post">
                 <div class="modal-body p-4">
-                    <h6 class="fw-bold mb-3">Update <%= g %> Stock</h6>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="fw-bold mb-0">Update <%= g %> Stock</h6>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close" style="font-size: 0.75rem;"></button>
+                    </div>
                     <input type="hidden" name="action" value="update_inventory">
                     <input type="hidden" name="bloodGroup" value="<%= g %>">
-                    <label class="small text-muted mb-1">New Unit Count</label>
-                    <input type="number" name="units" class="form-control rounded-pill mb-3" value="<%= units %>" required min="0">
+                    <label class="small text-white-50 mb-1">New Unit Count</label>
+                    <input type="number" name="units" class="form-control bg-dark text-white border-secondary rounded-pill mb-3" value="<%= units %>" required min="0">
                     <div class="d-grid">
                         <button type="submit" class="btn btn-danger rounded-pill">Save Changes</button>
                     </div>
@@ -345,28 +348,28 @@ try {
 
 <div class="modal fade" id="manualEmergencyModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg" style="border-radius: 1.5rem;">
+        <div class="modal-content bg-dark text-white border border-secondary border-opacity-25 shadow-lg" style="border-radius: 1.5rem;">
             <form action="<%= request.getContextPath() %>/UpdateStockServlet" method="post">
                 <div class="modal-header border-0 pb-0">
                     <h5 class="modal-title fw-bold">Manual Emergency Request</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body p-4">
                     <input type="hidden" name="action" value="manual_emergency">
                     <div class="mb-3">
-                        <label class="small text-muted text-uppercase fw-bold mb-1">Target Blood Group</label>
-                        <select name="bloodGroup" class="form-select rounded-pill">
+                        <label class="small text-white-50 text-uppercase fw-bold mb-1">Target Blood Group</label>
+                        <select name="bloodGroup" class="form-select bg-dark text-white border-secondary rounded-pill">
                             <% for(String g : groups) { %> <option value="<%= g %>"><%= g %></option> <% } %>
                         </select>
                     </div>
                     <div class="mb-3">
-                        <label class="small text-muted text-uppercase fw-bold mb-1">Emergency Message</label>
-                        <textarea name="message" class="form-control rounded-4" rows="3" placeholder="Describe the crisis... e.g., Urgent bypass surgery, rare type disaster relief."></textarea>
+                        <label class="small text-white-50 text-uppercase fw-bold mb-1">Emergency Message</label>
+                        <textarea name="message" class="form-control bg-dark text-white border-secondary rounded-4" rows="3" placeholder="Describe the crisis... e.g., Urgent bypass surgery, rare type disaster relief."></textarea>
                     </div>
                     <p class="text-danger small"><i class="fa-solid fa-eye me-1"></i> This request will be flagged as HIGH PRIORITY in the Admin Emergency Center.</p>
                 </div>
                 <div class="modal-footer border-0">
-                    <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-outline-secondary text-white rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
                     <button type="submit" class="btn btn-danger rounded-pill px-4">Transmit Request</button>
                 </div>
             </form>
@@ -374,7 +377,7 @@ try {
     </div>
 </div>
 
+<jsp:include page="/chatWidget.jsp" />
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<jsp:include page="../../chatWidget.jsp" />
 </body>
 </html>

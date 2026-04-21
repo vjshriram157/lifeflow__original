@@ -2,48 +2,41 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Poppins:wght@500;600;700;800&display=swap');
 
 :root {
-    /* Color Palette */
+    /* Premium Dark Palette */
     --primary-crimson: #e11d48;
     --primary-dark: #be123c;
     --primary-light: #ffe4e6;
     
-    --surface-main: #f8fafc;
-    --surface-content: #ffffff;
-    --text-main: #0f172a;
+    --bg-dark: #0f172a;
+    --bg-darker: #020617;
+    --surface-dark: #1e293b;
+    --surface-glass: rgba(15, 23, 42, 0.8);
+    
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
     --text-muted: #64748b;
     
-    --sidebar-bg: #0f172a;
-    --sidebar-text: #94a3b8;
-    --sidebar-hover: rgba(255,255,255,0.1);
-    
     /* Effects */
-    --shadow-soft: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
-    --shadow-hover: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-    --shadow-glow: 0 10px 20px -5px rgba(225, 29, 72, 0.3);
+    --shadow-premium: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
+    --shadow-glow: 0 0 20px rgba(225, 29, 72, 0.3);
+    --border-glass: 1px solid rgba(255, 255, 255, 0.1);
     
-    --radius-sm: 0.5rem;
-    --radius-md: 0.75rem;
-    --radius-lg: 1rem;
-    --radius-xl: 1.5rem;
-    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --radius-pill: 50rem;
+    --radius-lg: 1.5rem;
+    --transition-premium: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 body {
     font-family: 'Inter', sans-serif;
-    background-color: var(--surface-main);
-    color: var(--text-main);
+    background-color: var(--bg-dark);
+    color: var(--text-primary);
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
 }
 
-h1, h2, h3, h4, h5, h6, .brand-font {
-    font-family: 'Poppins', sans-serif;
-    font-weight: 600;
-}
-
 a {
     text-decoration: none;
-    transition: var(--transition-smooth);
+    transition: var(--transition-premium);
 }
 
 /* Premium Buttons */
@@ -76,26 +69,108 @@ a {
     color: var(--primary-dark);
 }
 
-/* Modern Cards */
-.card-modern {
-    background: var(--surface-content);
-    border: none;
+/* Glassmorphism Components */
+.nav-pill-wrapper {
+    position: fixed;
+    top: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+    width: auto;
+    min-width: 1050px;
+    max-width: 1400px;
+}
+
+.nav-glass {
+    background: rgba(15, 23, 42, 0.7);
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
+    border: var(--border-glass);
+    border-radius: var(--radius-pill);
+    padding: 0.5rem 1.25rem;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+}
+
+.nav-link-premium {
+    color: var(--text-primary);
+    font-weight: 600;
+    font-size: 0.85rem;
+    padding: 0.6rem 1.2rem;
+    border-radius: var(--radius-pill);
+    transition: var(--transition-premium);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.nav-link-premium:hover, .nav-link-premium.active {
+    background: rgba(255, 255, 255, 0.08);
+    color: white !important;
+}
+
+/* Language Pill Style */
+.nav-lang-pill {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--radius-pill);
+    padding: 0.4rem 1rem !important;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: var(--transition-premium);
+}
+
+.nav-lang-pill:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.card-premium, .card-modern, .glass-card {
+    background: var(--surface-dark) !important;
+    border: var(--border-glass) !important;
     border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-soft);
-    transition: var(--transition-smooth);
+    transition: var(--transition-premium);
     overflow: hidden;
+    color: var(--text-primary) !important;
 }
-.card-modern:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-hover);
+
+.card-premium:hover, .card-modern:hover, .glass-card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-premium);
+    background: #1e293b;
+    border-color: rgba(225, 29, 72, 0.3);
 }
-.card-glass {
-    background: rgba(255, 255, 255, 0.85);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.4);
-    border-radius: var(--radius-xl);
-    box-shadow: var(--shadow-soft);
+
+.btn-join {
+    background: linear-gradient(135deg, #e11d48, #9f1239);
+    color: white !important;
+    font-weight: 700;
+    font-size: 0.85rem;
+    border-radius: var(--radius-pill);
+    padding: 0.6rem 1.5rem;
+    box-shadow: 0 4px 15px rgba(225, 29, 72, 0.4);
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+    animation: pulsate 2s infinite;
+}
+
+@keyframes pulsate {
+    0% {
+        box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.7);
+    }
+    70% {
+        box-shadow: 0 0 0 10px rgba(225, 29, 72, 0);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(225, 29, 72, 0);
+    }
+}
+
+.btn-join:hover {
+    transform: scale(1.02) translateY(-1px);
+    box-shadow: 0 6px 20px rgba(225, 29, 72, 0.5);
+    animation: none;
 }
 
 /* Dashboard Sidebar */
@@ -170,26 +245,34 @@ a {
 /* Data Tables */
 .table-modern {
     border-collapse: separate;
-    border-spacing: 0 0.5rem;
+    border-spacing: 0;
+    color: var(--text-primary) !important;
 }
 .table-modern thead th {
-    border: none;
+    border: none !important;
+    border-bottom: 1px solid rgba(255,255,255,0.1) !important;
     text-transform: uppercase;
     font-size: 0.75rem;
     letter-spacing: 1px;
-    color: var(--text-muted);
+    color: var(--text-secondary) !important;
     font-weight: 600;
     padding: 1rem;
+    background: transparent !important;
 }
 .table-modern tbody tr {
-    background: white;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
-    border-radius: var(--radius-md);
+    background: transparent !important;
+    color: var(--text-primary) !important;
+    box-shadow: none !important;
+    border-radius: 0;
     transition: var(--transition-smooth);
 }
 .table-modern tbody tr:hover {
-    box-shadow: var(--shadow-soft);
-    transform: translateY(-1px);
+    background: rgba(255,255,255,0.05) !important;
+}
+.table-modern td, .table-modern th {
+    background: transparent !important;
+    color: var(--text-primary) !important;
+    border-color: rgba(255,255,255,0.05) !important;
 }
 .table-modern td {
     padding: 1rem;

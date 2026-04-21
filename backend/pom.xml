@@ -41,7 +41,12 @@
             <version>1.2</version>
         </dependency>
 
-
+        <!-- MySQL JDBC Driver -->
+        <dependency>
+            <groupId>mysql</groupId>
+            <artifactId>mysql-connector-java</artifactId>
+            <version>8.0.33</version>
+        </dependency>
 
         <!-- JSON -->
         <dependency>
